@@ -1097,7 +1097,7 @@ ruby.zy .zy-t { margin-left: .05em; line-height: 1; align-self: center; }
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<meta name="game-release" content="playtest-20261120-zhuyin-v99-r1">
+<meta name="game-release" content="playtest-20261201-tidepool-v100-r2">
 </head><body><div id="root"></div>
 <script src="./react.production.min.js"></script>
 <script src="./react-dom.production.min.js"></script>
@@ -295361,6 +295361,24 @@ Object.assign(ZHUYIN_DATA.words, {
   "數張": ["ㄕㄨˇ", "ㄓㄤ"],
   "數面": ["ㄕㄨˇ", "ㄇㄧㄢˋ"]
 });
+Object.assign(ZHUYIN_DATA.chars, {
+  "蟹": "ㄒㄧㄝˋ"
+});
+Object.assign(ZHUYIN_DATA.words, {
+  "潮池": ["ㄔㄠˊ", "ㄔˊ"],
+  "寄居蟹": ["ㄐㄧˋ", "ㄐㄩ", "ㄒㄧㄝˋ"],
+  "岩縫": ["ㄧㄢˊ", "ㄈㄥˋ"],
+  "水位": ["ㄕㄨㄟˇ", "ㄨㄟˋ"],
+  "隻數": ["ㄓ", "ㄕㄨˋ"],
+  "相近": ["ㄒㄧㄤ", "ㄐㄧㄣˋ"],
+  "露露": ["ㄌㄨˋ", "ㄌㄨˋ"],
+  "露出": ["ㄌㄡˋ", "ㄔㄨ"],
+  "淡水": ["ㄉㄢˋ", "ㄕㄨㄟˇ"],
+  "紀錄": ["ㄐㄧˋ", "ㄌㄨˋ"],
+  "數量": ["ㄕㄨˋ", "ㄌㄧㄤˋ"],
+  "藏身": ["ㄘㄤˊ", "ㄕㄣ"],
+  "重看": ["ㄔㄨㄥˊ", "ㄎㄢˋ"]
+});
 const STORE_KEY = 'kei_v1';
 const DAY = 24 * 60 * 60 * 1000;
 const REVIEW_INTERVALS = [1, 3, 7, 14];
@@ -296024,13 +296042,13 @@ function validateBackupState(input) {
         obj(x, q);
         if (x.version !== 1) bad(q + '.version');
         opt(x, 'grade1Stages', (a, r) => {
-          if (!Array.isArray(a) || a.length > 54 || a.some(k => typeof k !== 'string' || k.length > 200) || new Set(a).size !== a.length) bad(r);
+          if (!Array.isArray(a) || a.length > 63 || a.some(k => typeof k !== 'string' || k.length > 200) || new Set(a).size !== a.length) bad(r);
         }, q);
         map(x.counts, q + '.counts', (n, r) => {
           if (!Number.isInteger(n) || n < 0 || n > 9) bad(r);
         });
         arr(x.unlocked, q + '.unlocked', (n, r) => {
-          if (!Number.isInteger(n) || n < 1 || n > 6) bad(r);
+          if (!Number.isInteger(n) || n < 1 || n > 7) bad(r);
         });
         opt(x, 'legacyThrough', num, q);
       }, p);
@@ -296596,7 +296614,7 @@ function validatePaintCases(v, bad, p) {
     if (c.help !== undefined && (!backupObject(c.help) || Object.keys(c.help).length > 200 || !Object.values(c.help).every(x => x === 'solve'))) bad(p + '.help');
   }
 }
-const GAME_BUILD = '2026.11.20-v99';
+const GAME_BUILD = '2026.12.01-v100';
 const PLAYTEST_REPORT_EMAIL = '';
 function playtestReportMessage(description, details) {
   return ['知識探索島・問題回報', '我遇到的問題：', description.trim() || '（請簡單說明按了什麼，以及發生什麼事。）', '', '請附上問題畫面的截圖。', '', '以下遊戲資訊會自動附上，不用另外填寫：', details].join('\n');
@@ -313310,7 +313328,7 @@ JUNIOR_CH1_TEXT.d_tiesu_platform = {
     lines: [['tiesu', '你已經到月台了。'], ['tiesu', '先點「長椅上的車票」。'], ['tiesu', '看看座位號碼。']]
   }]
 };
-const FRAGMENT_CHAPTER_NAMES = ['鐘塔的秘密', '消失的第十三封信', '午夜列車', '失落的星圖', '被遺忘的照片', '燈塔的最後一封信'];
+const FRAGMENT_CHAPTER_NAMES = ['鐘塔的秘密', '消失的第十三封信', '午夜列車', '失落的星圖', '被遺忘的照片', '燈塔的最後一封信', '潮池的訪客'];
 function fragmentChapter(story) {
   const f = story?.flags || {};
   for (let n = FRAGMENT_CHAPTER_NAMES.length; n >= 1; n--) if (f[`c${n}_brief`] || f[`c${n}_done`]) return n;
@@ -313323,7 +313341,7 @@ function chapterFragmentLedger(student, story = student?.story) {
     chapter = fragmentChapter(story),
     counts = {},
     unlocked = [1];
-  for (let n = 2; n <= FRAGMENT_CHAPTER_NAMES.length; n++) if (f[`c${n}_brief`] || f[`c${n}_done`] || f[`ch${n}_open`] || n >= 4 && f[`c${n - 1}_done`] && f[`c${n - 1}_epilogue`]) unlocked.push(n);
+  for (let n = 2; n <= FRAGMENT_CHAPTER_NAMES.length; n++) if (f[`c${n}_brief`] || f[`c${n}_done`] || f[`ch${n}_open`] || n >= 4 && n <= 6 && f[`c${n - 1}_done`] && f[`c${n - 1}_epilogue`]) unlocked.push(n);
   if (chapter <= 2) counts[chapter] = Math.min(9, Math.max(0, Math.floor(student?.wallet?.fragments || 0)));
   return {
     version: 1,
@@ -313353,19 +313371,19 @@ function chapterFragmentProgress(student, story = student?.story) {
     chapter,
     count,
     ready: count >= 9,
-    label: `第${['一', '二', '三', '四', '五', '六'][chapter - 1]}章`,
+    label: `第${['一', '二', '三', '四', '五', '六', '七'][chapter - 1]}章`,
     name: FRAGMENT_CHAPTER_NAMES[chapter - 1]
   };
 }
 function chapterFragmentsAllow(student, next, story = student?.story) {
   const ledger = chapterFragmentLedger(student, story),
     f = story?.flags || {};
-  return !!(ledger.unlocked.includes(next) || f[`c${next}_brief`] || f[`c${next}_done`] || (ledger.counts[next - 1] || 0) >= 9);
+  return !!(next === 7 && f.c6_done && f.c6_epilogue || ledger.unlocked.includes(next) || f[`c${next}_brief`] || f[`c${next}_done`] || (ledger.counts[next - 1] || 0) >= 9);
 }
 function chapterFragmentRoute(student, story = student?.story || createStory()) {
   const p = chapterFragmentProgress(student, story),
     f = story.flags;
-  const waiting = p.chapter < 6 ? f[`c${p.chapter}_done`] && !chapterFragmentsAllow(student, p.chapter + 1, story) : f.c6_open && !f.c6_done && !p.ready;
+  const waiting = p.chapter === 7 ? f.q72_solved && !f.c7_done && !p.ready : p.chapter < 6 ? f[`c${p.chapter}_done`] && !chapterFragmentsAllow(student, p.chapter + 1, story) : f.c6_open && !f.c6_done && !p.ready;
   if (!waiting) return null;
   if (studentGrade(student) === 1) {
     const text = `${p.label}還差 ${9 - p.count} 片線索。到委託板完成不同的練習階段，每階段可得 1 片；每章重新收集 9 片。`;
@@ -313378,7 +313396,7 @@ function chapterFragmentRoute(student, story = student?.story || createStory()) 
       button: '去委託板練習'
     };
   }
-  const text = `${p.label}還差 ${9 - p.count} 片線索。到通緝板完成案件，每逮捕一位怪盜得 1 片。這一章要重新集滿 9 片，${p.chapter === 6 ? '再回燈室完成最後的燈號。' : '再找灰鴉夫人接下一章。'}`;
+  const text = `${p.label}還差 ${9 - p.count} 片線索。到通緝板完成案件，每逮捕一位怪盜得 1 片。這一章要重新集滿 9 片，${p.chapter === 7 ? '再回岸上觀察站完成報告。' : p.chapter === 6 ? '再回燈室完成最後的燈號。' : '再找灰鴉夫人接下一章。'}`;
   return {
     ...p,
     title: `集滿${p.label}的 9 片線索`,
@@ -313395,10 +313413,11 @@ function chapterFragmentDialogue(nodeId, student, story) {
     d_gr_ch2_done: 3,
     d_c4_gr_ch4: 4,
     d_c5_gr_ch5: 5,
-    d_c6_brief: 6
+    d_c6_brief: 6,
+    d_c7_brief: 7
   }[nodeId];
   const p = chapterFragmentProgress(student, story);
-  const blocked = next && !chapterFragmentsAllow(student, next, story) || nodeId === 'd_c6_signal' && !story.flags.c6_done && !p.ready;
+  const blocked = nodeId === 'd_c7_report' && !story.flags.c7_done && (!p.ready || !story.flags.q72_solved) || next && !chapterFragmentsAllow(student, next, story) || nodeId === 'd_c6_signal' && !story.flags.c6_done && !p.ready;
   if (!blocked) return null;
   if (studentGrade(student) === 1) return {
     lines: [{
@@ -313474,7 +313493,7 @@ function awardChapterFragment(student, story = student.story) {
   };
   const beat = count !== p.count && [3, 6, 9].includes(count) ? {
     at: count,
-    text: count < 9 ? `${p.label}拼好了 ${count} 片線索，繼續調查吧！` : p.chapter === 2 ? '第二章線索碎片已集滿！午夜列車的入口準備好了；完成第二章後，找灰鴉夫人接委託。' : `${p.label}線索碎片已集滿！${p.chapter === 6 ? '回燈室完成最後的燈號。' : '完成本章劇情後，找灰鴉夫人接下一章。'}`
+    text: count < 9 ? `${p.label}拼好了 ${count} 片線索，繼續調查吧！` : p.chapter === 2 ? '第二章線索碎片已集滿！午夜列車的入口準備好了；完成第二章後，找灰鴉夫人接委託。' : `${p.label}線索碎片已集滿！${p.chapter === 7 ? '完成推論後，回岸上觀察站交報告。' : p.chapter === 6 ? '回燈室完成最後的燈號。' : '完成本章劇情後，找灰鴉夫人接下一章。'}`
   } : null;
   return {
     ledger: next,
@@ -313485,6 +313504,296 @@ function awardChapterFragment(student, story = student.story) {
     },
     beat
   };
+}
+const CH7_ID = 'tidepool_ch7';
+CHAPTER_TITLES.ch7 = '第七章・潮池的訪客';
+const CH7_EVIDENCE = [['潮池的求助便條', '燈塔換上新燈後，小鈴在岸邊觀察寄居蟹。她第一次看見六隻，後來只看見一隻，擔心其他訪客不見了。這是待查的問題。'], ['兩次觀察紀錄', '同一塊有白色記號的岩面，各觀察十分鐘：星期二上午八點看見六隻寄居蟹；上午十點看見一隻。數字是看見的隻數，不是整個潮池的總數。（故事示意資料）'], ['水位照片', '同一位置的照片：八點岩面露出；十點水已蓋過大半岩面。兩次看得到的範圍不同。這不是現實海岸的潮汐預報。'], ['藏身處的觀察', '汐伯陪你從乾燥步道觀察。有些寄居蟹在岩縫和海藻旁移動，不容易一眼看見。沒有翻石頭，也沒有把動物抓出來。'], ['再次觀察的紀錄', '隔天等岩面同樣露出，由同一位觀察者看同一範圍十分鐘，記下六隻寄居蟹。只能說這次看見六隻，不能確定是昨天同樣的六隻。（故事示意資料）'], ['給訪客的提醒卡', '先和大人確認天候、潮汐與開放範圍；走在安全步道，觀察與拍照即可。讓石頭、貝殼和動物留在原處。'], ['修正後的觀察報告', '一次看見較少，還不足以說其他動物消失了。水位和可見範圍不同；再次依相近條件觀察又看見六隻，但不能認定是同一批。'], ['露露的觀察筆記', '岸上的觀察站設有淡水池，和海邊潮池分開。露露是故事中的幻想夥伴，喜歡在淡水池邊觀察；不能因為都叫水池，就把淡水動物放進海水。']];
+CH7_EVIDENCE.forEach(([name, desc], i) => EVIDENCE['E' + (70 + i)] = {
+  id: 'E' + (70 + i),
+  name,
+  desc,
+  tl: desc
+});
+CASEBOOK_CASES.push({
+  id: 'ch7',
+  done: 'c7_done',
+  evidence: CH7_EVIDENCE.map((_, i) => 'E' + (70 + i))
+});
+const CH7_TASKS = [['h1', '核對觀察紀錄', 'm_chart', 'E71', '完成小任務，再核對觀察紀錄。'], ['h2', '比對水位照片', 's_eco', 'E72', '完成小任務，再比對水位照片。'], ['h3', '尋找觀察盲點', 's_eco', 'E73', '完成小任務，再和汐伯從步道觀察。'], ['h4', '整理再次觀察', 'o_debate', 'E74', '完成小任務，再整理新的觀察紀錄。'], ['h5', '製作訪客提醒卡', 'o_environment', 'E75', '這是選做，完成後一起整理提醒卡。']];
+CHAPTERS[CH7_ID] = {
+  id: CH7_ID,
+  world: 'mixed',
+  title: '潮池的訪客',
+  subtitle: '第七章・觀察 × 證據',
+  intro: [],
+  rooms: CH7_TASKS.map(([id, title, kp]) => ({
+    id,
+    title,
+    kp,
+    xp: 35,
+    optional: id === 'h5'
+  }))
+};
+for (const [id, title, kp, evidence, frame] of CH7_TASKS) {
+  MECH_ROOMS[id] = {
+    chapter: CH7_ID,
+    room: id,
+    flag: 'c7_' + id,
+    give: [evidence],
+    frame
+  };
+  MECH_AFTER[id] = {
+    lines: [{
+      who: 'tick',
+      text: '線索已收進手冊，可以再看一次。'
+    }]
+  };
+  OBJECTIVES.push({
+    id: 'o7_' + id,
+    chapter: 'ch7',
+    optional: id === 'h5',
+    text: title + (id === 'h5' ? '（選做）' : ''),
+    done: ['c7_' + id]
+  });
+}
+OBJECTIVES.push({
+  id: 'o7_end',
+  chapter: 'ch7',
+  text: '整理推論，完成觀察報告',
+  done: ['c7_done']
+});
+DEDUCTIONS.push({
+  id: 'q71',
+  chapter: 'ch7',
+  question: '只看見一隻，就能說其他寄居蟹消失了嗎？',
+  requires: ['E71', 'E72'],
+  after: ['ev:E71', 'ev:E72'],
+  set: 'q71_solved',
+  options: [{
+    text: '還不能，兩次水位和看得到的範圍不同。',
+    correct: true,
+    why: '紀錄是當時看見的隻數；照片顯示可見範圍不同，還需要調查。'
+  }, {
+    text: '可以，六減一等於五，能證明五隻都離開了。',
+    correct: false,
+    why: '少看見五隻，不等於證明五隻離開；水位也改變了可見範圍。'
+  }, {
+    text: '還不能，只要把兩次隻數相加，就知道總共有幾隻。',
+    correct: false,
+    why: '同一隻可能被看見兩次，兩次的數字不能直接相加當成總數。'
+  }],
+  note: '和汐伯從步道觀察，再核對條件相近的紀錄。'
+}, {
+  id: 'q72',
+  chapter: 'ch7',
+  question: '目前的證據，支持哪一份報告？',
+  requires: ['E72', 'E73', 'E74'],
+  after: ['q71_solved', 'ev:E73', 'ev:E74'],
+  set: 'q72_solved',
+  options: [{
+    text: '一次少看見不能證明消失；再觀察看見六隻，但不確定是不是原來那六隻。',
+    correct: true,
+    why: '水位與藏身處會影響觀察；再次看見六隻，仍不能辨認每隻身分。'
+  }, {
+    text: '再次看見六隻，證明每天一定都是同樣六隻。',
+    correct: false,
+    why: '隻數相同，不能證明每隻的身分，也不能預測每天都一樣。'
+  }, {
+    text: '兩次數字不一樣，應刪掉第一次的紀錄。',
+    correct: false,
+    why: '保留時間、條件和數字，才能比較差異；不能只留下符合猜測的紀錄。'
+  }],
+  note: '集滿本章九片線索，回岸上觀察站完成報告。'
+});
+SCENES.harbor.hotspots.push({
+  id: 'to_tidepool',
+  kind: 'exit',
+  to: 'tidepool',
+  x: 1030,
+  y: 610,
+  label: '潮池觀察步道',
+  requires: ['c7_brief']
+});
+SCENES.tidepool = {
+  id: 'tidepool',
+  name: '潮池觀察步道',
+  art: 'tidepool',
+  spawn: [640, 650],
+  hotspots: [{
+    id: 'c7_log',
+    kind: 'object',
+    label: '觀察紀錄',
+    x: 265,
+    y: 490,
+    dialog: 'd_c7_log'
+  }, {
+    id: 'c7_photo',
+    kind: 'object',
+    label: '水位照片',
+    x: 480,
+    y: 420,
+    dialog: 'd_c7_photo',
+    requires: ['c7_h1']
+  }, {
+    id: 'npc_keeper_coast',
+    kind: 'npc',
+    npc: 'keeper',
+    x: 720,
+    y: 545,
+    requires: ['q71_solved']
+  }, {
+    id: 'c7_again',
+    kind: 'object',
+    label: '再次觀察',
+    x: 945,
+    y: 460,
+    dialog: 'd_c7_again',
+    requires: ['c7_h3']
+  }, {
+    id: 'c7_report',
+    kind: 'object',
+    label: '岸上觀察站',
+    x: 1075,
+    y: 360,
+    dialog: 'd_c7_report',
+    requires: ['q72_solved']
+  }, {
+    id: 'c7_card',
+    kind: 'object',
+    label: '提醒卡（選做）',
+    x: 1040,
+    y: 570,
+    dialog: 'd_c7_card',
+    requires: ['c7_done']
+  }, {
+    id: 'exit_tidepool',
+    kind: 'exit',
+    label: '回港口',
+    to: 'harbor',
+    x: 130,
+    y: 650
+  }]
+};
+const c7Lines = rows => rows.map(([who, text]) => ({
+  who,
+  text
+}));
+Object.assign(DIALOGUES, {
+  d_c7_brief: {
+    lines: c7Lines([['grayraven', '燈塔的新燈已經接班了。'], ['ling', '我在潮池看見六隻寄居蟹。'], ['ling', '後來，只看見一隻了！'], ['grayraven', '先別急著說牠們消失了。'], ['grayraven', '看看時間、位置和水位。'], ['tick', '每章要重新收集九片線索。'], ['tick', '這次也一樣，我陪你慢慢找。'], ['grayraven', '去港口，走潮池觀察步道。']]),
+    set: ['c7_brief'],
+    give: ['E70']
+  },
+  d_c7_mid: {
+    lines: c7Lines([['grayraven', '看到的數量，就是全部嗎？'], ['grayraven', '把當時的條件也記下來。']])
+  },
+  d_c7_log: {
+    lines: c7Lines([['ling', '兩次都看同一塊岩面。'], ['ling', '也都看了十分鐘。'], ['ling', '我們先核對紀錄吧。']]),
+    choices: [{
+      text: '核對紀錄',
+      mech: 'h1'
+    }, {
+      text: '等一下再看',
+      next: null
+    }]
+  },
+  d_c7_photo: {
+    lines: c7Lines([['keeper', '我在同一位置拍了照片。'], ['keeper', '看看水蓋到哪裡了。']]),
+    choices: [{
+      text: '比對水位照片',
+      mech: 'h2'
+    }, {
+      text: '等一下再看',
+      next: null
+    }]
+  },
+  d_c7_keeper: {
+    lines: c7Lines([['keeper', '我們留在乾燥的步道上。'], ['keeper', '有些訪客藏在岩縫旁。'], ['keeper', '不翻石頭，也不抓出來。']]),
+    choices: [{
+      text: '從步道觀察',
+      mech: 'h3'
+    }, {
+      text: '等一下再看',
+      next: null
+    }]
+  },
+  d_c7_again: {
+    lines: c7Lines([['keeper', '隔天，等岩面同樣露出。'], ['keeper', '同一個人，看同樣的地方。'], ['keeper', '一樣看十分鐘，再記錄。']]),
+    choices: [{
+      text: '整理新的紀錄',
+      mech: 'h4'
+    }, {
+      text: '等一下再看',
+      next: null
+    }]
+  },
+  d_c7_report: {
+    lines: c7Lines([['player', '少看見，不一定是消失了。'], ['ling', '水位不同，看見的範圍也不同。'], ['player', '再次看見六隻。'], ['player', '但不能說是原本的六隻。'], ['keeper', '把知道和還不知道的分開寫。'], ['narr', '你們回到岸上的觀察站。'], ['narr', '一旁的淡水池，和海水分開。'], ['narr', '露露從池邊探出頭來。'], ['tick', '牠是喜歡觀察的幻想夥伴。'], ['keeper', '淡水動物不能放進海水喔。'], ['narr', '露露點點頭，想和你一起調查。'], ['narr', '第七章完。提醒卡可以之後再做。']]),
+    action: 'ch7_end'
+  },
+  d_c7_card: {
+    lines: c7Lines([['keeper', '想一起做訪客提醒卡嗎？'], ['keeper', '不急，之後再做也可以。']]),
+    choices: [{
+      text: '製作提醒卡',
+      mech: 'h5'
+    }, {
+      text: '下次再做',
+      next: null
+    }]
+  },
+  d_c7_done: {
+    lines: c7Lines([['grayraven', '你保留紀錄，也修正了猜測。'], ['grayraven', '還不知道的事，就誠實寫下。'], ['grayraven', '露露也加入了調查隊。'], ['grayraven', '提醒卡是選做，不用急。']]),
+    set: ['c7_epilogue']
+  }
+});
+NPC_TALK.grayraven.unshift({
+  when: ['c7_done', '!c7_epilogue'],
+  node: 'd_c7_done'
+}, {
+  when: ['c7_brief', '!c7_done'],
+  node: 'd_c7_mid'
+}, {
+  when: ['c6_done', 'c6_epilogue', '!c7_brief'],
+  node: 'd_c7_brief'
+});
+NPC_TALK.keeper.unshift({
+  when: ['c7_brief', 'q71_solved', '!c7_h3', '!c7_done'],
+  node: 'd_c7_keeper'
+});
+const ch7CurrentChapter = currentChapter;
+currentChapter = function (story) {
+  return story?.flags?.c7_brief || story?.flags?.c7_done ? 'ch7' : ch7CurrentChapter(story);
+};
+const CH7_TIPS = [[['c7_epilogue', 'c7_h5'], '第七章和提醒卡都完成了！可以換露露一起探索，或到委託板練習。', 'agency', 'board'], [['c7_epilogue'], '第七章已完成！露露在更衣室的夥伴收藏。潮池提醒卡可以之後再做。', 'tidepool', 'c7_card'], [['c7_done'], '回事務所，和灰鴉夫人分享觀察結果。', 'agency', 'npc_grayraven'], [['q72_solved', '!c7_done'], '回岸上的觀察站，完成報告，認識露露。', 'tidepool', 'c7_report'], [['c7_h4', '!q72_solved'], '打開手冊的想一想，用照片、藏身處和新紀錄說明發現。'], [['c7_h3', '!c7_h4'], '到潮池步道，整理條件相近的再次觀察紀錄。', 'tidepool', 'c7_again'], [['q71_solved', '!c7_h3'], '到潮池步道找汐伯，看看容易忽略的地方。', 'tidepool', 'npc_keeper_coast'], [['c7_h2', '!q71_solved'], '打開手冊的想一想，比較紀錄和照片。'], [['c7_h1', '!c7_h2'], '到潮池步道，比對同一位置的水位照片。', 'tidepool', 'c7_photo'], [['c7_brief', '!c7_h1'], '從港口去潮池步道，核對兩次觀察紀錄。', 'tidepool', 'c7_log'], [['c6_done', 'c6_epilogue', '!c7_brief'], '回事務所，接下潮池的新委託。', 'agency', 'npc_grayraven']];
+COMPANION_TIPS.unshift(...CH7_TIPS.map(([when, text]) => ({
+  when,
+  text
+})));
+function ch7Gate(state, id) {
+  const f = state.student?.story?.flags || {};
+  return !!f.c7_brief && !!{
+    h1: true,
+    h2: f.c7_h1,
+    h3: f.q71_solved,
+    h4: f.c7_h3,
+    h5: f.c7_done
+  }[id];
+}
+function ch7Solve(state) {
+  const f = state.student?.story?.flags || {};
+  if (f.c7_done || !['c7_brief', 'c7_h1', 'c7_h2', 'q71_solved', 'c7_h3', 'c7_h4', 'q72_solved'].every(k => f[k]) || !chapterFragmentProgress(state.student).ready) return state;
+  let next = grantAch(addXP(completeChapter(state, CH7_ID), 150, '完成第七章'), CH7_ID);
+  next = {
+    ...next,
+    student: {
+      ...next.student,
+      story: applyStory(next.student.story, {
+        set: ['c7_done'],
+        give: ['E76', 'E77']
+      })
+    }
+  };
+  return grantCompanionRewards(next, true).state;
 }
 const NPC_PROGRESS_V72_DATA = {
   "gray_c1": {
@@ -315478,8 +315787,8 @@ const COMPANION_REWARD_RULES = [{
   text: '完成第六章《燈塔的最後一封信》'
 }, {
   id: 'salamander',
-  ach: null,
-  text: '之後的特別任務（尚未開放）'
+  ach: 'tidepool_ch7',
+  text: '完成第七章《潮池的訪客》'
 }];
 function companionRule(id) {
   return COMPANION_REWARD_RULES.find(r => r.id === id) || null;
@@ -341346,7 +341655,7 @@ function storySourceOriginalCh6(state, id) {
 }
 function storySourceCustom(state, id) {
   if (!STORY_SOURCE_EVENTS[id]) return false;
-  if (isGrade1(state) || isMiddleState(state)) return true;
+  if (isGrade1(state) || isMiddleState(state) || MECH_ROOMS[id]?.chapter === CH7_ID) return true;
   const t = storySourcePinned(state, id);
   if (t) return !!t.sourceMode && t.sourceMode !== 'story';
   if (/^g[1-4]$/.test(id) && storySourceOriginalCh6(state, id)) return false;
@@ -341416,11 +341725,12 @@ function storySourceCandidates(state, kps, seed) {
 function beginStorySourceTask(state, id, seed = Math.floor(Math.random() * 1e9)) {
   if (!STORY_SOURCE_EVENTS[id] || storySourcePinned(state, id)) return state;
   if (/^g[1-4]$/.test(id) && !ch6Gate(state, id)) return state;
+  if (MECH_ROOMS[id]?.chapter === CH7_ID && !ch7Gate(state, id)) return state;
   const source = storySource(state);
-  if (source.mode === 'story' && !isMiddleState(state)) return state;
+  if (source.mode === 'story' && !isMiddleState(state) && MECH_ROOMS[id]?.chapter !== CH7_ID) return state;
   const allowed = practiceKpsFor(state).filter(k => missionSupported(k) && (source.mode !== 'subject' || KP_BY_ID[k].subject === source.subject));
   const storySubject = KP_BY_ID[storyRoom(id)?.kp]?.subject;
-  const preferred = source.mode === 'story' && isMiddleState(state) ? allowed.filter(k => KP_BY_ID[k].subject === storySubject) : [];
+  const preferred = source.mode === 'story' && (isMiddleState(state) || MECH_ROOMS[id]?.chapter === CH7_ID) ? allowed.filter(k => KP_BY_ID[k].subject === storySubject) : [];
   const kps = preferred.length ? preferred : allowed;
   let pool = sourceProgressPool(storySourceCandidates(state, kps, seed));
   const recent = storySourceRecent(state),
@@ -341498,12 +341808,15 @@ function storySourceDialogue(node, state) {
 }
 function storySourceAfter(state, id, after) {
   const task = getStoryTask(state, id);
-  if (!task?.sourceMode || task.sourceMode === 'story' && !isMiddleState(state)) return after;
+  if (!task?.sourceMode || task.sourceMode === 'story' && !isMiddleState(state) && MECH_ROOMS[id]?.chapter !== CH7_ID) return after;
   const evidence = (MECH_ROOMS[id]?.give || []).map(e => storyEvidence(state.student, e)).filter(Boolean);
-  const lines = [...evidence.map(e => ({
+  const lines = [...evidence.flatMap(e => MECH_ROOMS[id]?.chapter === CH7_ID && isJuniorStory(state.student) ? [`調查記錄：${e.name}`, ...(e.desc.match(/[^。！？]+[。！？]?/g) || [])].map(text => ({
+    who: 'narr',
+    text
+  })) : [{
     who: 'narr',
     text: `調查記錄・${e.name}：${e.desc}`
-  })), ...(after?.lines || []).map((line, i) => id === 'e6' && i === 0 ? {
+  }]), ...(after?.lines || []).map((line, i) => id === 'e6' && i === 0 ? {
     ...line,
     text: '沿著記錄，你們找到了觀測點。星婆婆抱著星圖，抬頭看了你一眼。'
   } : line)];
@@ -351675,7 +351988,7 @@ function CompanionParentCard({
     className: "small muted"
   }, owned.size, " / ", COMPANIONS.length, "\u30FB\u76EE\u524D\u8DDF\u96A8\uFF1A", active.name)), React.createElement("p", {
     className: "small muted"
-  }, "\u5925\u4F34\u53EA\u63D0\u4F9B\u65B9\u5411\u63D0\u793A\uFF0C\u4E0D\u6703\u4EE3\u7B54\u6216\u8DF3\u95DC\uFF1B\u5168\u90E8\u7531\u7AE0\u7BC0\u5B8C\u6210\u89E3\u9396\uFF0C\u6C92\u6709\u62BD\u734E\u3001\u4E0D\u8CA9\u552E\u3002\u4E03\u4F4D\u65B0\u5925\u4F34\u7531\u5B69\u5B50\u63D0\u8B70\u3001Codex \u8A2D\u8A08\uFF0C\u540D\u5B57\u70BA\u66AB\u5B9A\u3002"), React.createElement("div", {
+  }, "\u5925\u4F34\u53EA\u63D0\u4F9B\u65B9\u5411\u63D0\u793A\uFF0C\u4E0D\u6703\u4EE3\u7B54\u6216\u8DF3\u95DC\uFF1B\u539F\u6709\u4E09\u4F4D\u4E00\u958B\u59CB\u5C31\u80FD\u9078\uFF0C\u5176\u9918\u4E03\u4F4D\u5206\u5225\u7531\u7B2C\u4E00\u81F3\u7B2C\u4E03\u7AE0\u89E3\u9396\uFF0C\u6C92\u6709\u62BD\u734E\u3001\u4E0D\u8CA9\u552E\u3002\u4E03\u4F4D\u65B0\u5925\u4F34\u7531\u5B69\u5B50\u63D0\u8B70\u3001Codex \u8A2D\u8A08\uFF0C\u540D\u5B57\u70BA\u66AB\u5B9A\u3002"), React.createElement("div", {
     className: "small"
   }, COMPANIONS.map(c => React.createElement("div", {
     key: c.id,
@@ -352804,7 +353117,7 @@ function adventureGoal(student, story) {
   };
   const tip = COMPANION_TIPS.find(t => condOk(story, t.when)),
     text = storyCompanionTip(student, story, tip?.text || '到島上看看，幫居民解決難題。');
-  const objectives = storyObjectives(student).filter(o => o.chapter === currentChapter(story)),
+  const objectives = storyObjectives(student).filter(o => o.chapter === currentChapter(story) && !o.optional),
     progress = objectives.length ? `${objectives.filter(o => condOk(story, o.done)).length}／${objectives.length}` : '';
   const base = {
     key: currentChapter(story) + ':' + text,
@@ -353326,6 +353639,106 @@ function LockedSceneHotspot({
     locked: true
   });
 }
+ACHIEVEMENTS.push({
+  id: CH7_ID,
+  name: '細心的觀察者',
+  desc: '完成第七章《潮池的訪客》，邀請露露加入。'
+});
+Object.assign(SCENE_ART, {
+  tidepool: 'assets/scenes/tidepool/background.webp'
+});
+SCENE_MOOD.tidepool = '留下觀察紀錄，讓小訪客安心生活。';
+for (const [when, text, scene, hotspot] of CH7_TIPS) if (scene) ADVENTURE_TIP_ROUTES[when.join('|')] = [scene, hotspot];
+for (const [id, title, kp, evidence, goal] of CH7_TASKS) {
+  STORY_SOURCE_EVENTS[id] = [title, goal];
+  STORY_LEARNING[id] = {
+    goal,
+    junior: ['j_seed', 'j_length', 'j_time'],
+    grade5: [kp]
+  };
+}
+for (const [id, node] of Object.entries(DIALOGUES).filter(([id]) => id.startsWith('d_c7_'))) JUNIOR_CH1_TEXT[id] = {
+  lines: (node.lines || []).map(l => [l.who, l.text])
+};
+const CH7_JUNIOR_EVIDENCE = ['新燈已經接班了。小鈴先看見六隻寄居蟹。後來只看見一隻。她擔心其他訪客不見了。先查一查。', '同一塊岩面。兩次都看十分鐘。八點看見六隻。十點看見一隻。這是看見的數量。不是潮池裡的總數。這是故事示意紀錄。', '同一位置的照片。八點，岩面露出來。十點，水蓋過大半岩面。看得見的範圍不一樣。這不是實際的潮汐預報。', '和汐伯站在乾燥的步道。岩縫和海藻旁有寄居蟹。有些不容易看見。不翻石頭，也不抓動物。', '隔天，等岩面同樣露出。同一個人看同樣的地方。一樣看十分鐘。這次看見六隻。不知道是不是原來的六隻。這是故事示意紀錄。', '先和大人查天氣和潮汐。走在安全步道上。觀察和拍照就好。石頭和貝殼留在原處。不帶走動物。', '少看見，不一定是消失了。水位和藏身處會影響觀察。再次看見六隻。但不確定是同樣的六隻。', '觀察站的淡水池和海水分開。露露是故事裡的幻想夥伴。牠喜歡在淡水池邊觀察。淡水動物不能放進海水。'];
+const ch7PriorEvidence = storyEvidence;
+storyEvidence = function (student, id) {
+  const e = ch7PriorEvidence(student, id);
+  return e && isJuniorStory(student) && /^E7[0-7]$/.test(id) ? {
+    ...e,
+    desc: CH7_JUNIOR_EVIDENCE[Number(id.slice(1)) - 70],
+    tl: CH7_JUNIOR_EVIDENCE[Number(id.slice(1)) - 70]
+  } : e;
+};
+const ch7PriorDeductions = storyDeductions;
+storyDeductions = function (student) {
+  return ch7PriorDeductions(student).map(d => isJuniorStory(student) && ['q71', 'q72'].includes(d.id) ? {
+    ...d,
+    junior: true,
+    pool: d.id === 'q71' ? ['E70', 'E71', 'E72'] : ['E71', 'E72', 'E73', 'E74'],
+    focus: '先讀線索，再選有關的紀錄。',
+    evidenceHint: '看看水位、藏身處和觀察紀錄。',
+    question: d.id === 'q71' ? '少看見，就一定消失了嗎？' : '哪一個說法有證據支持？',
+    options: d.options.map((o, i) => ({
+      ...o,
+      text: (d.id === 'q71' ? ['還不能。水位和可見範圍不同。', '可以。少看見五隻就是離開了。', '把兩次數字相加，就是總數。'] : ['再次看見六隻。不知是否同一批。', '每天一定都是同樣六隻。', '數字不同，就刪掉舊紀錄。'])[i]
+    }))
+  } : d);
+};
+const ch7PriorJuniorRoute = juniorCh1Route;
+juniorCh1Route = function (student, story) {
+  if (isJuniorStory(student) && (story.flags.c7_brief || story.flags.c6_done && story.flags.c6_epilogue)) {
+    const tip = CH7_TIPS.find(([when]) => condOk(story, when));
+    return tip ? {
+      title: '下一步',
+      text: tip[1]
+    } : null;
+  }
+  return ch7PriorJuniorRoute(student, story);
+};
+const CH7_NPC_REACTIONS = {
+  gray: ['我看報紙，也要看記錄的時間。', '不能只憑一句話就下結論。'],
+  grayraven: ['你分清楚了觀察和猜測。', '燈塔的學習確認仍能回去做。'],
+  aki: ['修鐘也要記錄測試條件。', '不一樣時，就先查原因。'],
+  ling: ['我把水位也寫進紀錄了。', '以後不急著說牠們消失了。'],
+  tiesu: ['車次要對時間，觀察也一樣。', '少看一眼，可能就錯過了。'],
+  chiu: ['看古董也要看清楚細節。', '不能把沒看到的當成沒有。'],
+  mei: ['我會把報導的根據寫清楚。', '還不知道的，也誠實寫下。'],
+  mo: ['報告要分清事實和推測。', '你這次把兩種話分開了。'],
+  yan: ['記錄條件，別只記下數字。', '我也要把這點記在筆記裡。'],
+  curator: ['展覽說明也要附上來源。', '我喜歡你保留原始紀錄。'],
+  captain: ['到海邊，先看天氣和潮汐。', '站在安全的地方，也能觀察。'],
+  astronomer: ['看星星也會受條件影響。', '再觀察一次，值得耐心等。'],
+  midnight: ['報告送出前，也要核對。', '一次少看見，不等於消失了。'],
+  merchant: ['進貨紀錄也不能只看總數。', '我會連時間一起核對。'],
+  apprentice: ['我學會把不知道的說出來。', '不能用猜的補滿紀錄。'],
+  elder: ['留下紀錄，之後才能比較。', '老照片也是這樣保存的。'],
+  keeper: ['你讓小訪客留在牠們的家。', '提醒卡是選做，隨時能回來。']
+};
+for (const [who, lines] of Object.entries(CH7_NPC_REACTIONS)) npcProgressRegister(who + '_c7', who, 7, lines.map(text => ({
+  who,
+  text
+})), lines.map(text => [who, text]));
+NPC_PROGRESS_ACTIVE[7] = ['d_c7_keeper'];
+const ch7PriorNpcPick = npcProgressPick;
+npcProgressPick = function (state, npc, story = state.student.story || createStory()) {
+  if (npc === 'grayraven') {
+    const f = story.flags;
+    if (f.c7_done && !f.c7_epilogue) return {
+      node: 'd_c7_done'
+    };
+    if (f.c7_done) return {
+      node: 'd_progress_grayraven_c7'
+    };
+    if (f.c7_brief) return {
+      node: 'd_c7_mid'
+    };
+    if (f.c6_done && f.c6_epilogue) return {
+      node: 'd_c7_brief'
+    };
+  }
+  return ch7PriorNpcPick(state, npc, story);
+};
 const ITEM_ART_NAMES = {
   coin: '金幣',
   care_basic: '基礎補給',
@@ -354212,7 +354625,7 @@ function MechOverlay({
   const [result, setResult] = useState(null);
   const [key, setKey] = useState(0);
   const resultLock = useRef(false),
-    custom = task?.sourceMode && task.sourceMode !== 'story';
+    custom = task?.sourceMode && (task.sourceMode !== 'story' || MECH_ROOMS[mechId]?.chapter === CH7_ID);
   const juniorRoom = custom ? null : juniorCh1Room(student, mechId),
     title = custom ? task.title : juniorRoom?.title || room?.title;
   const params = juniorRoom && task ? {
@@ -356912,6 +357325,7 @@ function Adventure({
   };
   const openMech = (id, base) => {
     const s = base || state;
+    if (MECH_ROOMS[id]?.chapter === CH7_ID && !ch7Gate(s, id)) return;
     if (storySourceCustom(s, id)) setState(beginStorySourceTask(s, id));else if (!/^g[1-5]$/.test(id) && id !== 'delayed') setState(beginStoryTask(s, id));else if (base) setState(base);
     setNode(null);
     setMech(id);
@@ -356926,6 +357340,17 @@ function Adventure({
       setNewEv(n => n + 1);
     });
     if (eff.set?.includes('c1_brief')) notify('取得「冒險調查手冊」。');
+    if (eff.action === 'ch7_end') {
+      setState(ch7Solve({
+        ...state,
+        student: {
+          ...student,
+          story: storyNow
+        }
+      }));
+      setNode(null);
+      return;
+    }
     if (eff.action === 'ch6_end') {
       setState(ch6Solve({
         ...state,
@@ -357094,7 +357519,7 @@ function Adventure({
         }
       }
     };
-    if (task.sourceMode && (task.sourceMode !== 'story' || isMiddleState(state))) {
+    if (task.sourceMode && (task.sourceMode !== 'story' || isMiddleState(state) || mr.chapter === CH7_ID)) {
       st = storySourceAttempt({
         ...st,
         learning: state.learning
@@ -361343,7 +361768,7 @@ function StorySourcePicker({
   if (studentGrade(state.student) === 1) return React.createElement("section", {
     className: "card col",
     id: "story-source-settings"
-  }, React.createElement("h3", null, "\u4E00\u5E74\u7D1A\u4E3B\u7DDA"), React.createElement("p", null, "\u516D\u7AE0\u4E3B\u7DDA\u56FA\u5B9A\u7167\u5B69\u5B50\u5DF2\u5B78\u7BC4\u570D\u51FA\u984C\uFF1B\u65B0\u89C0\u5FF5\u5F9E\u6709\u63D0\u793A\u7684\u7B2C\u4E00\u968E\u6BB5\u958B\u59CB\u3002\u5B8C\u6210\u5C0F\u4EFB\u52D9\u5F8C\uFF0C\u4E00\u8D77\u67E5\u770B\u5287\u60C5\u8B49\u64DA\u3002"));
+  }, React.createElement("h3", null, "\u4E00\u5E74\u7D1A\u4E3B\u7DDA"), React.createElement("p", null, "\u4E03\u7AE0\u4E3B\u7DDA\u56FA\u5B9A\u7167\u5B69\u5B50\u5DF2\u5B78\u7BC4\u570D\u51FA\u984C\uFF1B\u65B0\u89C0\u5FF5\u5F9E\u6709\u63D0\u793A\u7684\u7B2C\u4E00\u968E\u6BB5\u958B\u59CB\u3002\u5B8C\u6210\u5C0F\u4EFB\u52D9\u5F8C\uFF0C\u4E00\u8D77\u67E5\u770B\u5287\u60C5\u8B49\u64DA\u3002"));
   const choices = [['story', '劇情原題', isMiddleState(state) ? '依劇情科目選這個年級已學題目；該科未選時，用其他已學主題。' : '保留章節原本的題目安排；不適合年級或已學範圍時，依原規則替換。'], ['mixed', '照我的設定跨科混合', '從已學範圍輪流選科目，盡量換觀念和題型。'], ['subject', '專精一科', '主線的小任務集中練習一科，仍依已學範圍與難度出題。']];
   return React.createElement("section", {
     className: "card col",
@@ -361393,7 +361818,7 @@ function StorySourcePicker({
     className: "small muted"
   }, "\u79D1\u76EE\u4F9D\u4E0A\u65B9\u5E74\u7D1A\u3001\u5DF2\u5B78\u55AE\u5143\u53CA\u5B78\u671F\u7BE9\u9078\u3002\u7BC4\u570D\u8F03\u5C11\u6642\uFF0C\u79D1\u76EE\u6216\u984C\u578B\u53EF\u80FD\u91CD\u8907\u3002\u5207\u63DB\u4F86\u6E90\u5F9E\u4E0B\u4E00\u500B\u5C1A\u672A\u958B\u555F\u7684\u4E3B\u7DDA\u6A5F\u95DC\u958B\u59CB\uFF1B\u5DF2\u958B\u555F\u4E14\u4ECD\u9069\u5408\u7BC4\u570D\u7684\u984C\u76EE\u4FDD\u7559\u3002\u7AE0\u7BC0\u9032\u5EA6\u3001\u7DDA\u7D22\u8207\u734E\u52F5\u4E0D\u8B8A\u3002"), React.createElement("p", {
     className: "small muted"
-  }, "\u9069\u7528\u7B2C\u4E00\u81F3\u7B2C\u4E94\u7AE0\u6A5F\u95DC\u8207\u7B2C\u516D\u7AE0\u56DB\u500B\u5FC5\u7D93\u8ABF\u67E5\uFF1B\u71C8\u5854\u7684\u9078\u4FEE\u56DE\u4FE1\u53CA\u9694\u65E5\u78BA\u8A8D\u7DAD\u6301\u539F\u898F\u5247\u3002"));
+  }, "\u9069\u7528\u7B2C\u4E00\u81F3\u7B2C\u4E94\u7AE0\u6A5F\u95DC\u3001\u7B2C\u516D\u7AE0\u56DB\u500B\u5FC5\u7D93\u8ABF\u67E5\u53CA\u7B2C\u4E03\u7AE0\uFF1B\u7B2C\u4E03\u7AE0\u4F9D\u5B69\u5B50\u9032\u5EA6\u9078\u5DF2\u5B78\u984C\u76EE\u3002\u71C8\u5854\u7684\u9078\u4FEE\u56DE\u4FE1\u53CA\u9694\u65E5\u78BA\u8A8D\u7DAD\u6301\u539F\u898F\u5247\u3002"));
 }
 function StorySourceCh6Overlay({
   state,
@@ -363250,9 +363675,10 @@ function parentChapterProgress(student, chapter) {
       completed: !!(saved?.completed || flags.c6_done)
     };
   }
+  const required = chapter.rooms.filter(r => !r.optional);
   return {
-    done: chapter.rooms.filter(r => saved?.rooms?.[r.id]?.done).length,
-    total: chapter.rooms.length,
+    done: required.filter(r => saved?.rooms?.[r.id]?.done).length,
+    total: required.length,
     completed: !!saved?.completed
   };
 }
@@ -364236,7 +364662,7 @@ function SettingsPanel({
   }, "\u9810\u8A2D\u95DC\u9589\u3002\u8ACB\u78BA\u8A8D\u5B69\u5B50\u5DF2\u5B78\u904E\uFF0C\u518D\u52A0\u5165\u9019 8 \u984C\u3002")), grade === 1 && React.createElement("div", {
     className: "card col",
     id: "g1-settings"
-  }, React.createElement("h3", null, "\u4E00\u5E74\u7D1A\uFF1A\u966A\u5B69\u5B50\u8D77\u6B65"), React.createElement("p", null, "\u4E00\u5E74\u7D1A\u4E0A\u5B78\u671F\u524D\u534A\u5728\u5B78\u6CE8\u97F3\u7B26\u865F\u3002\u525B\u958B\u59CB\u8ACB\u966A\u5B69\u5B50\u4E00\u8D77\u73A9\uFF0C\u984C\u76EE\u53EF\u4EE5\u6309\u300C\u5FF5\u7D66\u6211\u807D\u300D\u3002"), React.createElement("p", null, "\u59D4\u8A17\u3001\u8907\u7FD2\u3001\u516D\u7AE0\u4E3B\u7DDA\u8207\u8FF7\u5BAE\u90FD\u80FD\u73A9\u3002\u6BCF\u95DC\u4E09\u984C\uFF0C\u7B54\u5C0D\u5169\u984C\u901A\u904E\uFF1B\u8FF7\u5BAE\u9810\u8A2D\u516D\u500B\u8DEF\u53E3\u3002\u901A\u7DDD\u4EE4\u8207\u751F\u6D3B\u6578\u5B78\u6311\u6230\u66AB\u4E0D\u958B\u653E\u3002"), React.createElement("label", null, React.createElement("input", {
+  }, React.createElement("h3", null, "\u4E00\u5E74\u7D1A\uFF1A\u966A\u5B69\u5B50\u8D77\u6B65"), React.createElement("p", null, "\u4E00\u5E74\u7D1A\u4E0A\u5B78\u671F\u524D\u534A\u5728\u5B78\u6CE8\u97F3\u7B26\u865F\u3002\u525B\u958B\u59CB\u8ACB\u966A\u5B69\u5B50\u4E00\u8D77\u73A9\uFF0C\u984C\u76EE\u53EF\u4EE5\u6309\u300C\u5FF5\u7D66\u6211\u807D\u300D\u3002"), React.createElement("p", null, "\u59D4\u8A17\u3001\u8907\u7FD2\u3001\u4E03\u7AE0\u4E3B\u7DDA\u8207\u8FF7\u5BAE\u90FD\u80FD\u73A9\u3002\u6BCF\u95DC\u4E09\u984C\uFF0C\u7B54\u5C0D\u5169\u984C\u901A\u904E\uFF1B\u8FF7\u5BAE\u9810\u8A2D\u516D\u500B\u8DEF\u53E3\u3002\u901A\u7DDD\u4EE4\u8207\u751F\u6D3B\u6578\u5B78\u6311\u6230\u66AB\u4E0D\u958B\u653E\u3002"), React.createElement("label", null, React.createElement("input", {
     type: "checkbox",
     id: "g1-auto-read",
     checked: g1AutoRead,
