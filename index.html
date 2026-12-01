@@ -691,6 +691,8 @@ ruby.zy .zy-t { margin-left: .05em; line-height: 1; align-self: center; }
 
 .care-cheer{animation:care-greeting .65s ease-out;transform-origin:center bottom}@keyframes care-greeting{25%{transform:translateY(-5px) rotate(-3deg)}65%{transform:rotate(3deg)}}@media(prefers-reduced-motion:reduce){.care-cheer{animation:none}}
 
+.care-observation{border-top:1px solid var(--line);padding-top:20px;min-width:0;color:var(--ink)}.care-observation-heading{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}.care-observation-heading h4{font-size:1.45rem;margin:5px 0}.care-observation-heading p{margin:6px 0}.care-period{display:flex;gap:6px;flex-wrap:wrap}.care-observation button{font:inherit;min-height:44px;border:1px solid #94b7b3;background:#fffef8;color:#294b53;border-radius:12px;padding:9px 14px;cursor:pointer}.care-period button[aria-pressed=true]{background:#285f60;color:white;border-color:#285f60}.care-observation button:focus-visible,.care-observation summary:focus-visible{outline:3px solid #c18425;outline-offset:3px}.care-observation-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}.care-observation-grid article{position:relative;padding:20px;border:1px solid #cbded7;border-radius:18px;background:linear-gradient(155deg,#fbfdf9,#edf5f1);min-width:0;overflow-wrap:anywhere}.care-observation-grid h5{font-size:1.1rem;margin:14px 0}.care-observation-grid strong{font-size:2rem;color:#286664}.care-observation-grid strong small{font-size:.85rem;font-weight:500}.care-observation-grid p{line-height:1.7;margin:10px 0}.care-observation-symbol{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#d7e9e3;color:#356b66;font:700 25px Georgia}.care-observation-gaps{background:#fbf4e5;border-left:4px solid #bc934d;border-radius:8px;padding:14px 16px;margin:14px 0}.care-observation-gaps ul{margin:8px 0 0;padding-left:22px}.care-observation-talk{padding:15px 18px;background:#e9f0f4;border-radius:12px;line-height:1.7}.care-observation details{padding:12px 0}.care-observation summary{cursor:pointer;line-height:1.7;min-height:36px}.care-observation table caption{font-size:.9rem;text-align:left;margin:10px 0}.care-observation-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:16px}.care-observation pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.95rem;line-height:1.8;padding:16px;border:1px solid var(--line);border-radius:12px;background:#f7fafb;max-width:100%}.care-observation .care-table{max-width:100%}@media(max-width:900px){.care-observation-grid{grid-template-columns:1fr}.care-observation-grid article{padding:16px}.care-observation-grid h5{margin-top:10px}}@media print{.care-observation-actions,.care-period{display:none}.care-observation-grid{display:block}.care-observation-grid article{break-inside:avoid;margin-bottom:12px}}
+
 /* Always visible above the scene; no need to open the handbook or ask a hint. */
 .train-route{border:2px solid #d6ad51;background:#fff7df;color:#30251b;border-radius:14px;padding:14px 18px;margin:0 0 12px;box-shadow:0 3px 10px #0002}
 .train-route-heading,.train-route-body{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -1097,7 +1099,7 @@ ruby.zy .zy-t { margin-left: .05em; line-height: 1; align-self: center; }
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<meta name="game-release" content="playtest-20261201-tidepool-v100-r2">
+<meta name="game-release" content="playtest-20261201-care-observation-v101-r1">
 </head><body><div id="root"></div>
 <script src="./react.production.min.js"></script>
 <script src="./react-dom.production.min.js"></script>
@@ -296614,7 +296616,7 @@ function validatePaintCases(v, bad, p) {
     if (c.help !== undefined && (!backupObject(c.help) || Object.keys(c.help).length > 200 || !Object.values(c.help).every(x => x === 'solve'))) bad(p + '.help');
   }
 }
-const GAME_BUILD = '2026.12.01-v100';
+const GAME_BUILD = '2026.12.01-v101';
 const PLAYTEST_REPORT_EMAIL = '';
 function playtestReportMessage(description, details) {
   return ['知識探索島・問題回報', '我遇到的問題：', description.trim() || '（請簡單說明按了什麼，以及發生什麼事。）', '', '請附上問題畫面的截圖。', '', '以下遊戲資訊會自動附上，不用另外填寫：', details].join('\n');
@@ -316758,6 +316760,211 @@ function careDailyMoney(state, day) {
     income: stipend + bounty + chests + purchases.filter(p => p.type === 'refund').reduce((n, p) => n + p.price, 0),
     spend: purchases.filter(p => p.type !== 'refund').reduce((n, p) => n + p.price, 0)
   };
+}
+function careObservationWindow(t = now(), previous = false) {
+  const end = new Date(t);
+  end.setHours(0, 0, 0, 0);
+  end.setDate(end.getDate() + (previous ? -6 : 1));
+  const start = new Date(end);
+  start.setDate(start.getDate() - 7);
+  const days = Array.from({
+    length: 7
+  }, (_, i) => {
+    const d = new Date(start);
+    d.setDate(d.getDate() + i);
+    return todayKey(d.getTime());
+  });
+  return {
+    start: start.getTime(),
+    end: Math.min(end.getTime(), t + 1),
+    days,
+    label: days[0] + ' ～ ' + days[6],
+    previous,
+    asOf: t
+  };
+}
+function careObservationHelp(e) {
+  if (e.hints > 0 || e.assisted === 'solve' || e.detail?.assisted === 'solve' || e.fullReveal || e.detail?.fullReveal || e.detail?.resumed || e.detail?.practiceOnly || e.gaveUp) return 'helped';
+  if (Number.isFinite(e.hints) && e.hints === 0 || ['none', 'read'].includes(e.assisted)) return 'unassisted';
+  return 'unknown';
+}
+function careObservationReviews(state, t = now()) {
+  const valid = e => Number.isFinite(e.t) && e.t > 0 && e.t <= t,
+    rows = [],
+    seen = new Set(),
+    byMission = new Map(),
+    times = new Map();
+  const addTime = (key, time) => {
+    if (!Number.isFinite(time) || time <= 0 || time > t) return;
+    if (!times.has(key)) times.set(key, []);
+    times.get(key).push(time);
+  };
+  for (const e of state.practiceLog || []) {
+    if (!valid(e)) continue;
+    if (e.source === 'mission' && e.missionId) addTime('m:' + e.missionId, e.t);
+    if (e.source !== 'review' && !e.sourceReviewMissionId) continue;
+    if (typeof e.passed !== 'boolean') continue;
+    const key = e.id ? 'log:' + e.id : 'log:' + rows.length;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const missionId = e.sourceReviewMissionId || e.missionId;
+    const row = {
+      ...e,
+      key,
+      missionId,
+      origin: 'practice',
+      help: careObservationHelp(e),
+      timeKey: missionId ? 'm:' + missionId : null
+    };
+    rows.push(row);
+    if (missionId) {
+      if (!byMission.has(missionId)) byMission.set(missionId, []);
+      byMission.get(missionId).push(row);
+    }
+  }
+  const paired = new Set();
+  for (const m of state.missions || []) {
+    for (const s of m.stages || []) addTime('m:' + m.id, s.finishedAt);
+    for (const [i, e] of (m.reviews || []).entries()) {
+      if (!valid(e) || typeof e.passed !== 'boolean') continue;
+      const copy = (byMission.get(m.id) || []).find(r => !paired.has(r.key) && r.passed === e.passed && Math.abs(r.t - e.t) < 2000 && (!e.presentationId || !r.careStageId || e.presentationId === r.careStageId || r.careStageId.endsWith(':' + e.presentationId)));
+      if (copy) {
+        paired.add(copy.key);
+        const help = careObservationHelp(e);
+        if (help === 'helped' || copy.help === 'unknown') copy.help = help;
+        continue;
+      }
+      rows.push({
+        ...e,
+        key: 'mission:' + m.id + ':' + i,
+        missionId: m.id,
+        kpId: m.kpId,
+        origin: 'mission',
+        help: careObservationHelp(e),
+        timeKey: 'm:' + m.id
+      });
+    }
+  }
+  for (const [kpId, c] of Object.entries(state.student?.learning?.concepts || {})) {
+    for (const e of c.evidence || []) {
+      if (!valid(e) || typeof e.correct !== 'boolean' || e.kind === 'declared') continue;
+      addTime('v:' + kpId, e.t);
+      if (e.kind !== 'delayed') continue;
+      const key = ['v2', kpId, e.caseId, e.taskId, e.t].join(':');
+      if (seen.has(key)) continue;
+      seen.add(key);
+      rows.push({
+        ...e,
+        key,
+        kpId,
+        passed: e.correct,
+        origin: 'delayed',
+        help: careObservationHelp(e),
+        timeKey: 'v:' + kpId
+      });
+    }
+  }
+  for (const r of rows) if (r.timeKey) addTime(r.timeKey, r.t);
+  for (const ts of times.values()) ts.sort((a, b) => a - b);
+  const before = (ts, t) => {
+    let lo = 0,
+      hi = ts.length;
+    while (lo < hi) {
+      const mid = lo + hi >> 1;
+      if (ts[mid] < t) lo = mid + 1;else hi = mid;
+    }
+    return lo ? ts[lo - 1] : null;
+  };
+  return rows.sort((a, b) => a.t - b.t).map(r => {
+    const prior = r.timeKey ? before(times.get(r.timeKey) || [], r.t) : null;
+    return {
+      ...r,
+      prior,
+      threeDays: prior !== null && r.t - prior >= 3 * DAY
+    };
+  });
+}
+function careObservation(state, t = now(), previous = false) {
+  const window = careObservationWindow(t, previous),
+    inside = e => Number.isFinite(e.t) && e.t >= window.start && e.t < window.end;
+  const c = state.student?.care,
+    seen = new Set(),
+    events = (c?.log || []).filter(e => {
+      if (!inside(e)) return false;
+      if (!e.eventId) return true;
+      const key = e.type + ':' + e.eventId;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  const attempts = events.filter(e => e.type === 'stipend_granted' || e.type === 'stipend_skipped' && !['duplicate', 'not_due'].includes(e.reason));
+  const hints = attempts.filter(e => Number.isFinite(e.hints) && e.hints >= 0),
+    reveals = attempts.filter(e => e.revealKnown === true),
+    retries = attempts.filter(e => typeof e.retriedAfterWrong === 'boolean');
+  const after = events.filter(e => e.type === 'after_cap_stage'),
+    reviews = careObservationReviews(state, t).filter(inside),
+    independent = reviews.filter(e => e.help === 'unassisted'),
+    spaced = independent.filter(e => e.threeDays);
+  const cap = (list, n) => list.length >= n && list.filter(e => Number.isFinite(e.t)).length > 0 && Math.min(...list.map(e => e.t).filter(Number.isFinite)) > window.start;
+  const gaps = [];
+  if (!c) gaps.push('這個角色尚未建立照顧紀錄。');else {
+    if (c.since >= window.end) gaps.push('這段期間尚未建立照顧紀錄。');else if (c.since > window.start) gaps.push('照顧紀錄從 ' + todayKey(c.since) + ' 才開始。');
+    if (cap(c.log || [], 300)) gaps.push('照顧紀錄已達 300 筆上限，這段期間可能缺少較早的紀錄。');
+    if (!c.enabled || events.some(e => e.type === 'enabled_toggle' && !e.value)) gaps.push('照顧關閉期間不記錄照顧事件；學習複習紀錄仍可查看。');
+  }
+  if (cap(state.practiceLog || [], 2000)) gaps.push('練習歷程已達保留上限，部分較早作答可能未列入。');
+  if (Object.values(state.student?.learning?.concepts || {}).some(v => cap(v.evidence || [], 100))) gaps.push('部分觀念的延後確認紀錄已達保留上限。');
+  const wallet = getWallet(state.student);
+  const days = window.days.map(day => {
+    const same = e => Number.isFinite(e.t) && e.t <= t && todayKey(e.t) === day,
+      a = attempts.filter(same),
+      r = reviews.filter(same),
+      daily = events.filter(same),
+      purchases = (wallet.purchases || []).filter(same);
+    const income = daily.filter(e => e.type === 'stipend_granted').reduce((n, e) => n + (e.amount || 0), 0) + (wallet.caseLog || []).filter(same).reduce((n, e) => n + (e.coins || 0), 0) + Object.values(wallet.chests || {}).filter(c => c.opened && Number.isFinite(c.openedAt) && c.openedAt <= t && todayKey(c.openedAt) === day).reduce((n, c) => n + 5 * (c.locks || []).length, 0) + purchases.filter(p => p.type === 'refund').reduce((n, p) => n + (p.price || 0), 0);
+    return {
+      day,
+      attempts: a.length,
+      after: daily.filter(e => e.type === 'after_cap_stage').length,
+      reviews: r.length,
+      passed: r.filter(e => e.passed).length,
+      actions: daily.filter(e => e.type === 'care_action').length,
+      income,
+      spend: purchases.filter(p => p.type !== 'refund').reduce((n, p) => n + (p.price || 0), 0)
+    };
+  });
+  return {
+    window,
+    enabled: !!c?.enabled,
+    selfCare: !!c?.selfCare,
+    since: c?.since,
+    elapsedDays: c ? Math.max(0, Math.floor((t - c.since) / DAY)) : null,
+    gaps,
+    days,
+    attempts: attempts.length,
+    after: after.length,
+    afterDays: new Set(after.map(e => todayKey(e.t))).size,
+    hintCount: hints.length,
+    hintMean: hints.length ? hints.reduce((s, e) => s + e.hints, 0) / hints.length : null,
+    retryKnown: retries.length,
+    retried: retries.filter(e => e.retriedAfterWrong).length,
+    revealKnown: reveals.length,
+    revealed: reveals.filter(e => e.fullReveal).length,
+    reviews: reviews.length,
+    reviewPassed: reviews.filter(e => e.passed).length,
+    independent: independent.length,
+    independentPassed: independent.filter(e => e.passed).length,
+    helpUnknown: reviews.filter(e => e.help === 'unknown').length,
+    intervalUnknown: reviews.filter(e => e.prior === null).length,
+    spaced: spaced.length,
+    spacedPassed: spaced.filter(e => e.passed).length
+  };
+}
+function careObservationRatio(n, total) {
+  return total ? `${n}／${total} 次（${Math.round(n / total * 100)}%）` : '尚無可計算的紀錄';
+}
+function careObservationText(r) {
+  return ['知識探索島｜夥伴照顧七日觀察', r.window.label, '依目前角色保留的紀錄整理；不包含姓名、題目、答案或存檔。', `已記錄作答：${r.attempts} 次。領滿補給後：${r.after} 次，分布在 ${r.afterDays} 天。`, `平均遊戲提示：${r.hintMean === null ? '未知' : r.hintMean.toFixed(1) + ' 次'}；有提示次數紀錄 ${r.hintCount}／${r.attempts} 筆。`, `答錯後再試：${careObservationRatio(r.retried, r.retryKnown)}；判定未知 ${r.attempts - r.retryKnown} 筆。`, `看完整解答：${careObservationRatio(r.revealed, r.revealKnown)}；判定未知 ${r.attempts - r.revealKnown} 筆。`, `複習與延後確認通過：${careObservationRatio(r.reviewPassed, r.reviews)}。`, `其中未記錄解題協助：${careObservationRatio(r.independentPassed, r.independent)}；協助情況未知 ${r.helpUnknown} 筆。`, `其中距前次練習至少三天、未記錄解題協助：${careObservationRatio(r.spacedPassed, r.spaced)}；間隔未知 ${r.intervalUnknown} 筆。`, ...r.gaps, '作答與求助只統計補給判定的紀錄，不是所有遊戲入口的總次數。', '照顧事件最多保留 300 筆；沒有紀錄不等於沒有練習。' + (r.window.previous ? '' : '今天尚未結束，數字可能繼續增加。'), '只代念題意不算解題協助；提示、完整解答或接續答案的紀錄不列入未受助結果。遊戲無法知道所有現場協助。', '這些數字不能判定孩子是否自願，也不代表已掌握。可和孩子聊：領滿後為什麼還想練？卡住時是否敢求助？', '每日紀錄：日期｜作答｜領滿後｜複習通過／次數｜照顧｜已記錄收入／支出', ...r.days.map(d => `${d.day}｜${d.attempts}｜${d.after}｜${d.passed}／${d.reviews}｜${d.actions}｜${d.income}／${d.spend}`)].join('\n');
 }
 function settleKeepsakes(state, t = now()) {
   if (!state.student) return state;
@@ -352277,25 +352484,6 @@ function CareParentPanel({
   const c = state.student?.care,
     p = careParams(state);
   if (!c) return null;
-  const rows = Array.from({
-    length: 7
-  }, (_, i) => {
-    const day = todayKey(now() - (6 - i) * DAY),
-      events = c.log.filter(e => todayKey(e.t) === day),
-      stages = events.filter(e => e.type === 'stipend_granted' || e.type === 'stipend_skipped' && !['duplicate', 'not_due'].includes(e.reason)),
-      known = stages.filter(e => e.revealKnown);
-    return {
-      day,
-      n: stages.length,
-      after: events.filter(e => e.type === 'after_cap_stage').length,
-      hints: stages.length ? (stages.reduce((n, e) => n + e.hints, 0) / stages.length).toFixed(1) : '—',
-      retry: stages.length ? Math.round(stages.filter(e => e.retriedAfterWrong).length / stages.length * 100) + '%' : '—',
-      reveal: known.length ? Math.round(known.filter(e => e.fullReveal).length / known.length * 100) + '%' : '—',
-      income: careDailyMoney(state, day).income,
-      spend: careDailyMoney(state, day).spend,
-      actions: events.filter(e => e.type === 'care_action').length
-    };
-  });
   const setting = (key, value) => setState(s => ({
     ...s,
     settings: {
@@ -352328,19 +352516,125 @@ function CareParentPanel({
     onChange: e => setting('dailyFreeRation', e.target.checked)
   }), " \u6BCF\u65E5\u5E38\u5099\u7CE7"), React.createElement("p", {
     className: "small muted"
-  }, "\u63D0\u793A\u4E0D\u53D7\u7167\u9867\u72C0\u614B\u5F71\u97FF\u3002\u98E2\u9913\u8A0A\u606F\u4E0D\u51FA\u73FE\u5728\u4F5C\u7B54\u4E2D\u3002"), React.createElement("div", {
-    className: "care-table"
-  }, React.createElement("table", null, React.createElement("thead", null, React.createElement("tr", null, ['日期', '完成', '領滿後', '平均提示', '答錯後再試', '完整解答', '金幣收入', '金幣支出', '照顧'].map(s => React.createElement("th", {
-    key: s
-  }, s)))), React.createElement("tbody", null, rows.map(r => React.createElement("tr", {
-    key: r.day
-  }, Object.values(r).map((v, i) => React.createElement("td", {
-    key: i
-  }, v))))))), React.createElement("p", {
-    className: "small muted"
-  }, "\u7167\u9867\u7D71\u8A08\u4FDD\u7559\u6700\u8FD1 300 \u7B46\uFF1B\u5B8C\u6574\u89E3\u7B54\u5305\u542B\u7B97\u5F0F\u6B65\u9A5F\u984C\u8207\u4E09\u3001\u56DB\u5E74\u7D1A\u5206\u5C64\u63D0\u793A\u984C\uFF1B\u5176\u4ED6\u984C\u578B\u4F9D\u73FE\u6709\u7D00\u9304\uFF0C\u7121\u6CD5\u5224\u65B7\u6642\u6A19\u70BA\u672A\u77E5\u3002\u518D\u8A66\u5305\u542B\u540C\u6B21\u7B54\u932F\u8207\u4E0A\u4E00\u7B46\u672A\u901A\u904E\uFF0C\u4E0D\u4EE3\u8868\u81EA\u9858\u53C3\u8207\u3002\u6536\u652F\u4F9D\u4FDD\u7559\u7684\u88DC\u7D66\u3001\u8FFD\u6355\u3001\u8CFC\u8CB7\u8207\u9000\u8CBB\u7D00\u9304\u8A08\u7B97\uFF1B\u820A\u5BF6\u7BB1\u6C92\u6709\u65E5\u671F\uFF0C\u4E0D\u56DE\u63A8\u3002\u95DC\u9589\u671F\u9593\u4E0D\u7D71\u8A08\u7167\u9867\u3002"), React.createElement(AbilityEntrySummary, {
+  }, "\u63D0\u793A\u4E0D\u53D7\u7167\u9867\u72C0\u614B\u5F71\u97FF\u3002\u98E2\u9913\u8A0A\u606F\u4E0D\u51FA\u73FE\u5728\u4F5C\u7B54\u4E2D\u3002"), React.createElement(CareObservation, {
+    state: state
+  }), React.createElement(AbilityEntrySummary, {
     state: state
   }));
+}
+function CareObservation({
+  state
+}) {
+  const [previous, setPrevious] = useState(false),
+    [asOf, setAsOf] = useState(now),
+    [message, setMessage] = useState('');
+  const r = useMemo(() => careObservation(state, asOf, previous), [state, asOf, previous]),
+    text = careObservationText(r);
+  const download = () => {
+    try {
+      const url = URL.createObjectURL(new Blob(['\ufeff' + text], {
+          type: 'text/plain;charset=utf-8'
+        })),
+        a = document.createElement('a');
+      a.href = url;
+      a.download = 'knowledge-island-observation-' + r.window.days[6] + '.txt';
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      setMessage('已開始下載。也可以展開下方摘要查看內容。');
+    } catch {
+      setMessage('這個瀏覽器無法下載，請展開下方摘要查看。');
+    }
+  };
+  return React.createElement("section", {
+    className: "care-observation",
+    id: "care-observation",
+    "aria-label": "\u5925\u4F34\u7167\u9867\u4E03\u65E5\u89C0\u5BDF"
+  }, React.createElement("div", {
+    className: "care-observation-heading"
+  }, React.createElement("div", null, React.createElement("span", {
+    className: "eyebrow"
+  }, "\u4E00\u8D77\u89C0\u5BDF\u5B69\u5B50\u7684\u9078\u64C7"), React.createElement("h4", null, "\u6700\u8FD1\u7684\u7DF4\u7FD2\u8207\u7167\u9867"), React.createElement("p", null, r.window.label, !previous && '（今天尚未結束）')), React.createElement("div", {
+    className: "care-period",
+    role: "group",
+    "aria-label": "\u89C0\u5BDF\u671F\u9593"
+  }, React.createElement("button", {
+    id: "care-period-current",
+    "aria-pressed": !previous,
+    onClick: () => {
+      setPrevious(false);
+      setMessage('');
+    }
+  }, "\u6700\u8FD1\u4E03\u5929"), React.createElement("button", {
+    id: "care-period-previous",
+    "aria-pressed": previous,
+    onClick: () => {
+      setPrevious(true);
+      setMessage('');
+    }
+  }, "\u524D\u4E03\u5929"))), React.createElement("p", {
+    className: "small muted"
+  }, "\u53EA\u770B\u76EE\u524D\u89D2\u8272\u5728\u9019\u500B\u700F\u89BD\u5668\u4FDD\u7559\u7684\u7D00\u9304\u3002", r.elapsedDays !== null && `照顧紀錄建立至今 ${r.elapsedDays} 天，不等於實際遊玩天數。`), !!r.gaps.length && React.createElement("div", {
+    className: "care-observation-gaps",
+    role: "note"
+  }, React.createElement("b", null, "\u5148\u78BA\u8A8D\u8CC7\u6599\u7BC4\u570D"), React.createElement("ul", null, r.gaps.map(s => React.createElement("li", {
+    key: s
+  }, s)))), React.createElement("div", {
+    className: "care-observation-grid"
+  }, React.createElement("article", null, React.createElement("span", {
+    className: "care-observation-symbol",
+    "aria-hidden": "true"
+  }, "\u2197"), React.createElement("h5", null, "\u9818\u6EFF\u4E4B\u5F8C\uFF0C\u9084\u6709\u4F5C\u7B54"), React.createElement("strong", {
+    id: "care-after-count"
+  }, r.after, " ", React.createElement("small", null, "\u6B21")), React.createElement("p", null, "\u5206\u5E03\u5728 ", r.afterDays, " \u5929\u3002\u6709\u7167\u9867\u7D00\u9304\u7684\u4F5C\u7B54\u5171 ", r.attempts, " \u6B21\u3002"), React.createElement("p", {
+    className: "small muted"
+  }, "\u53EA\u6709\u9054\u5230\u7576\u65E5\u4E0A\u9650\u5F8C\u7684\u7D00\u9304\u624D\u5217\u5165\uFF1B\u4E0D\u80FD\u64DA\u6B64\u5224\u65B7\u662F\u5426\u81EA\u9858\u3002")), React.createElement("article", null, React.createElement("span", {
+    className: "care-observation-symbol",
+    "aria-hidden": "true"
+  }, "?"), React.createElement("h5", null, "\u6C42\u52A9\u8207\u518D\u8A66"), React.createElement("strong", null, r.hintMean === null ? '—' : r.hintMean.toFixed(1), " ", React.createElement("small", null, "\u6B21\u5E73\u5747\u63D0\u793A")), React.createElement("p", null, "\u6709\u63D0\u793A\u6B21\u6578\u7D00\u9304 ", r.hintCount, "\uFF0F", r.attempts, " \u7B46\u3002"), React.createElement("p", null, "\u7B54\u932F\u5F8C\u518D\u8A66\uFF1A", careObservationRatio(r.retried, r.retryKnown)), React.createElement("p", null, "\u770B\u5B8C\u6574\u89E3\u7B54\uFF1A", careObservationRatio(r.revealed, r.revealKnown)), React.createElement("p", {
+    className: "small muted"
+  }, "\u518D\u8A66\u5224\u5B9A\u672A\u77E5 ", r.attempts - r.retryKnown, " \u7B46\uFF1B\u89E3\u7B54\u5224\u5B9A\u672A\u77E5 ", r.attempts - r.revealKnown, " \u7B46\u3002\u518D\u8A66\u5305\u542B\u540C\u6B21\u4F5C\u7B54\u4E2D\u91CD\u8A66\u3002")), React.createElement("article", null, React.createElement("span", {
+    className: "care-observation-symbol",
+    "aria-hidden": "true"
+  }, "\u21B6"), React.createElement("h5", null, "\u8907\u7FD2\u8207\u5EF6\u5F8C\u78BA\u8A8D"), React.createElement("strong", {
+    id: "care-review-count"
+  }, r.reviewPassed, "\uFF0F", r.reviews, " ", React.createElement("small", null, "\u6B21\u901A\u904E")), React.createElement("p", null, "\u672A\u8A18\u9304\u89E3\u984C\u5354\u52A9\uFF1A", careObservationRatio(r.independentPassed, r.independent)), React.createElement("p", null, "\u5176\u4E2D\u9694\u81F3\u5C11\u4E09\u5929\u518D\u7DF4\uFF1A", careObservationRatio(r.spacedPassed, r.spaced)), React.createElement("p", {
+    className: "small muted"
+  }, "\u5354\u52A9\u60C5\u6CC1\u672A\u77E5 ", r.helpUnknown, " \u7B46\uFF1B\u9593\u9694\u672A\u77E5 ", r.intervalUnknown, " \u7B46\u3002\u53EA\u4EE3\u5FF5\u4E0D\u7B97\u89E3\u984C\u5354\u52A9\uFF1B\u63D0\u793A\u3001\u89E3\u8AAA\u6216\u63A5\u7E8C\u7B54\u6848\u4E0D\u5217\u5165\u672A\u53D7\u52A9\u7D50\u679C\u3002"))), React.createElement("p", {
+    className: "care-observation-talk"
+  }, "\u548C\u5B69\u5B50\u804A\u804A\uFF1A\u9818\u6EFF\u5F8C\u70BA\u4EC0\u9EBC\u9084\u60F3\u7DF4\uFF1F\u5361\u4F4F\u6642\u662F\u5426\u6562\u6C42\u52A9\uFF1F\u6578\u5B57\u4E0D\u80FD\u66FF\u5B69\u5B50\u56DE\u7B54\uFF0C\u4E5F\u4E0D\u76F4\u63A5\u4EE3\u8868\u5DF2\u638C\u63E1\u3002"), React.createElement("details", {
+    id: "care-observation-daily"
+  }, React.createElement("summary", null, "\u67E5\u770B\u6BCF\u65E5\u7D00\u9304\u8207\u8A08\u7B97\u65B9\u5F0F"), React.createElement("div", {
+    className: "care-table"
+  }, React.createElement("table", null, React.createElement("caption", null, "\u672C\u6BB5\u671F\u9593\u4FDD\u7559\u7684\u7D00\u9304\uFF1B0 \u8868\u793A\u672A\u627E\u5230\u7D00\u9304"), React.createElement("thead", null, React.createElement("tr", null, ['日期', '作答', '領滿後', '複習通過／次數', '照顧', '收入', '支出'].map(s => React.createElement("th", {
+    key: s,
+    scope: "col"
+  }, s)))), React.createElement("tbody", null, r.days.map(d => React.createElement("tr", {
+    key: d.day
+  }, React.createElement("th", {
+    scope: "row"
+  }, d.day), React.createElement("td", null, d.attempts), React.createElement("td", null, d.after), React.createElement("td", null, d.passed, "\uFF0F", d.reviews), React.createElement("td", null, d.actions), React.createElement("td", null, d.income), React.createElement("td", null, d.spend)))))), React.createElement("p", {
+    className: "small muted"
+  }, "\u4F5C\u7B54\u8207\u6C42\u52A9\u53EA\u7D71\u8A08\u88DC\u7D66\u5224\u5B9A\u7684\u7D00\u9304\uFF0C\u4E0D\u662F\u6240\u6709\u904A\u6232\u5165\u53E3\u7684\u7E3D\u6B21\u6578\u3002\u7167\u9867\u4E8B\u4EF6\u6700\u591A\u4FDD\u7559 300 \u7B46\uFF1B\u7DF4\u7FD2\u6B77\u7A0B\u6700\u591A 2000 \u7B46\uFF0C\u89C0\u5FF5\u8B49\u64DA\u5404\u6700\u591A 100 \u7B46\u3002\u8907\u7FD2\u5408\u4F75\u540C\u6B21\u4F5C\u7B54\u7684\u91CD\u8907\u7D00\u9304\uFF1B\u627E\u4E0D\u5230\u524D\u6B21\u7DF4\u7FD2\u6642\u9593\u5C31\u6A19\u9593\u9694\u672A\u77E5\u3002\u95DC\u9589\u7167\u9867\u4E0D\u6703\u505C\u6B62\u8A18\u9304\u5B78\u7FD2\u8907\u7FD2\u3002\u6536\u5165\u542B\u4FDD\u7559\u7684\u88DC\u7D66\u3001\u8FFD\u6355\u3001\u5BF6\u7BB1\u8207\u9000\u8CBB\uFF0C\u652F\u51FA\u4F86\u81EA\u8CFC\u8CB7\u7D00\u9304\uFF1B\u6C92\u6709\u65E5\u671F\u7684\u4E0D\u56DE\u63A8\u3002")), React.createElement("div", {
+    className: "care-observation-actions"
+  }, React.createElement("button", {
+    id: "care-observation-download",
+    onClick: download
+  }, "\u4E0B\u8F09\u89C0\u5BDF\u6458\u8981"), React.createElement("button", {
+    id: "care-observation-refresh",
+    onClick: () => {
+      setAsOf(now());
+      setMessage('摘要已更新。');
+    }
+  }, "\u66F4\u65B0\u6458\u8981"), React.createElement("span", {
+    className: "small muted"
+  }, "\u6587\u5B57\u6A94\u4E0D\u542B\u59D3\u540D\u3001\u984C\u76EE\u6216\u539F\u59CB\u5B58\u6A94\uFF0C\u4E0D\u6703\u81EA\u52D5\u50B3\u9001\u3002")), React.createElement("div", {
+    role: "status",
+    className: "small"
+  }, message), React.createElement("details", null, React.createElement("summary", null, "\u67E5\u770B\u53EF\u5206\u4EAB\u7684\u6458\u8981"), React.createElement("pre", {
+    id: "care-observation-text"
+  }, text)));
 }
 function TrainRouteNotice({
   student,
